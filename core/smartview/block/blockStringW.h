@@ -12,9 +12,9 @@ namespace smartview
 
 		// Mimic std::wstring
 		operator const std::wstring&() const noexcept { return data; }
-		_NODISCARD _Ret_z_ const wchar_t* c_str() const noexcept { return data.c_str(); }
-		_NODISCARD std::wstring::size_type length() const noexcept { return data.length(); }
-		_NODISCARD bool empty() const noexcept { return data.empty(); }
+		[[nodiscard]] _Ret_z_ const wchar_t* c_str() const noexcept { return data.c_str(); }
+		[[nodiscard]] std::wstring::size_type length() const noexcept { return data.length(); }
+		[[nodiscard]] bool empty() const noexcept { return data.empty(); }
 
 		static std::shared_ptr<blockStringW> parse(const std::wstring& _data, size_t _size, size_t _offset)
 		{
@@ -45,14 +45,14 @@ namespace smartview
 			if (cchChar == static_cast<size_t>(-1))
 			{
 				cchChar =
-					wcsnlen_s(strings::LPCBYTEToLPCWSTR(parser->getAddress()), (parser->getSize()) / sizeof WCHAR) + 1;
+					wcsnlen_s(strings::LPCBYTEToLPCWSTR(parser->getAddress()), (parser->getSize()) / sizeof(WCHAR)) + 1;
 			}
 
-			if (cchChar && parser->checkSize(sizeof WCHAR * cchChar))
+			if (cchChar && parser->checkSize(sizeof(WCHAR) * cchChar))
 			{
 				data = strings::RemoveInvalidCharactersW(
 					std::wstring(strings::LPCBYTEToLPCWSTR(parser->getAddress()), cchChar));
-				parser->advance(sizeof WCHAR * cchChar);
+				parser->advance(sizeof(WCHAR) * cchChar);
 				setText(data);
 				parsed = true;
 			}

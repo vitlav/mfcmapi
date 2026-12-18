@@ -20,21 +20,21 @@ namespace cache
 		// So we check the string length both ways to make our best guess
 #pragma warning(push)
 #pragma warning(disable : 26490) // Warning C26490 Don't use reinterpret_cast (type.1).
-		const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpwstrName), RSIZE_MAX);
+		const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpwstrName), (SIZE_MAX >> 1));
 #pragma warning(pop)
-		const auto cchWideLen = wcsnlen_s(lpwstrName, RSIZE_MAX);
+		const auto cchWideLen = wcsnlen_s(lpwstrName, (SIZE_MAX >> 1));
 		auto cbName = ULONG();
 
 		if (cchShortLen < cchWideLen)
 		{
 			// this is the *proper* case
-			cbName = ULONG((cchWideLen + 1) * sizeof WCHAR);
+			cbName = ULONG((cchWideLen + 1) * sizeof(WCHAR));
 		}
 		else
 		{
 			// This is the case where ANSI data was shoved into a unicode string.
 			// Add a couple extra NULL in case we read this as unicode again.
-			cbName = ULONG((cchShortLen + 3) * sizeof CHAR);
+			cbName = ULONG((cchShortLen + 3) * sizeof(CHAR));
 		}
 
 		return cbName;
@@ -64,7 +64,7 @@ namespace cache
 				if (lpPropName->Kind.lpwstrName)
 				{
 					const auto cbName = cbPropName(lpPropName->Kind.lpwstrName);
-					name = std::wstring(lpPropName->Kind.lpwstrName, cbName / sizeof WCHAR);
+					name = std::wstring(lpPropName->Kind.lpwstrName, cbName / sizeof(WCHAR));
 					mapiNameId.Kind.lpwstrName = name.data();
 				}
 			}
@@ -335,8 +335,8 @@ namespace cache
 			// lpwstrName is LPWSTR which means it's ALWAYS unicode
 			// But some folks get it wrong and stuff ANSI data in there
 			// So we check the string length both ways to make our best guess
-			const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpNameID->Kind.lpwstrName), RSIZE_MAX);
-			const auto cchWideLen = wcsnlen_s(lpNameID->Kind.lpwstrName, RSIZE_MAX);
+			const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpNameID->Kind.lpwstrName), (SIZE_MAX >> 1));
+			const auto cchWideLen = wcsnlen_s(lpNameID->Kind.lpwstrName, (SIZE_MAX >> 1));
 
 			if ((cchShortLen == 0 && cchWideLen == 0) || cchShortLen < cchWideLen)
 			{

@@ -1,5 +1,5 @@
 #pragma once
-#define PTYPE_ENTRY(num) {(num), L#num},
+#define PTYPE_ENTRY(num) {(num), L"" #num},
 #include <core/mapi/extraPropTags.h>
 
 static NAME_ARRAY_ENTRY g_PropTypeArray[] = {

@@ -96,7 +96,7 @@ namespace output
 #if defined(_MSC_VER) && (_MSC_VER >= 1400)
 		_wfopen_s(&fOut, szFileName.c_str(), mode);
 #else
-		fOut = _wfopen(szFileName.c_str(), szParams);
+		fOut = _wfopen(szFileName.c_str(), mode);
 #endif
 		if (fOut)
 		{

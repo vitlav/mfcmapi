@@ -234,7 +234,7 @@ namespace mapi
 	_Check_return_ LPSRestriction CreateExtendedRuleRestriction()
 	{
 		// https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxorule/99ba591c-a741-4b10-afee-729a2b849ef2
-		constexpr wchar_t messageClass[] = L"IPM.ExtendedRule.Message";
+		static constexpr wchar_t messageClass[] = L"IPM.ExtendedRule.Message";
 		struct RestrictionBuffer
 		{
 			SRestriction restriction;

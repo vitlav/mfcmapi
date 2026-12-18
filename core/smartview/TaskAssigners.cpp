@@ -6,7 +6,7 @@ namespace smartview
 	void TaskAssigner::parse()
 	{
 		cbAssigner = blockT<DWORD>::parse(parser);
-		const auto ulSize = min(*cbAssigner, (ULONG) parser->getSize());
+		const auto ulSize = std::min<ULONG>(cbAssigner->getData(), (ULONG) parser->getSize());
 		parser->setCap(ulSize);
 		cbEntryID = blockT<ULONG>::parse(parser);
 		lpEntryID = blockBytes::parse(parser, *cbEntryID, _MaxEID);

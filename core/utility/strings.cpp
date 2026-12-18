@@ -171,7 +171,7 @@ namespace strings
 	LPCWSTR wstringToLPCWSTR(const std::wstring& src) noexcept
 	{
 		const auto cch = src.length() + 1;
-		const auto cb = cch * sizeof WCHAR;
+		const auto cb = cch * sizeof(WCHAR);
 
 		const auto lpBin = new (std::nothrow) WCHAR[cch];
 		if (lpBin != nullptr)
@@ -448,9 +448,9 @@ namespace strings
 	// Converts binary data to a string, assuming source string was unicode
 	std::wstring BinToTextStringW(_In_opt_ const SBinary* lpBin, bool bMultiLine)
 	{
-		if (!lpBin || !lpBin->cb || lpBin->cb % sizeof WCHAR || !lpBin->lpb) return L"";
+		if (!lpBin || !lpBin->cb || lpBin->cb % sizeof(WCHAR) || !lpBin->lpb) return L"";
 
-		const std::wstring szBin(reinterpret_cast<LPWSTR>(lpBin->lpb), lpBin->cb / sizeof WCHAR);
+		const std::wstring szBin(reinterpret_cast<LPWSTR>(lpBin->lpb), lpBin->cb / sizeof(WCHAR));
 		return RemoveInvalidCharactersW(szBin, bMultiLine);
 	}
 

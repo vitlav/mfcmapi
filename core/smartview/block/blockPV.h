@@ -94,7 +94,7 @@ namespace smartview
 			{
 				if (m_doNickname)
 				{
-					parser->advance(sizeof LARGE_INTEGER);
+					parser->advance(sizeof(LARGE_INTEGER));
 					cb = blockT<DWORD>::parse(parser);
 				}
 				else
@@ -126,7 +126,7 @@ namespace smartview
 			{
 				if (m_doNickname)
 				{
-					parser->advance(sizeof LARGE_INTEGER);
+					parser->advance(sizeof(LARGE_INTEGER));
 					cb = blockT<DWORD>::parse(parser);
 				}
 				else
@@ -161,7 +161,7 @@ namespace smartview
 		{
 			if (m_doNickname)
 			{
-				parser->advance(sizeof LARGE_INTEGER);
+				parser->advance(sizeof(LARGE_INTEGER));
 			}
 
 			if (m_doRuleProcessing || m_doNickname)
@@ -196,7 +196,7 @@ namespace smartview
 		{
 			if (m_doNickname)
 			{
-				parser->advance(sizeof LARGE_INTEGER);
+				parser->advance(sizeof(LARGE_INTEGER));
 				cValues = blockT<DWORD>::parse(parser);
 			}
 			else
@@ -263,7 +263,7 @@ namespace smartview
 		{
 			if (m_doNickname)
 			{
-				parser->advance(sizeof LARGE_INTEGER);
+				parser->advance(sizeof(LARGE_INTEGER));
 				cValues = blockT<DWORD>::parse(parser);
 			}
 			else
@@ -316,7 +316,7 @@ namespace smartview
 		{
 			if (m_doNickname)
 			{
-				parser->advance(sizeof LARGE_INTEGER);
+				parser->advance(sizeof(LARGE_INTEGER));
 				cValues = blockT<DWORD>::parse(parser);
 			}
 			else
@@ -362,8 +362,8 @@ namespace smartview
 		void parse() override
 		{
 			if (m_doNickname) i = blockT<WORD>::parse(parser); // TODO: This can't be right
-			if (m_doNickname) parser->advance(sizeof WORD);
-			if (m_doNickname) parser->advance(sizeof DWORD);
+			if (m_doNickname) parser->advance(sizeof(WORD));
+			if (m_doNickname) parser->advance(sizeof(DWORD));
 		}
 
 		std::shared_ptr<block> toSmartView() override
@@ -382,7 +382,7 @@ namespace smartview
 		void parse() override
 		{
 			l = blockT<LONG>::parse<DWORD>(parser);
-			if (m_doNickname) parser->advance(sizeof DWORD);
+			if (m_doNickname) parser->advance(sizeof(DWORD));
 		}
 
 		std::shared_ptr<block> toSmartView() override
@@ -409,8 +409,8 @@ namespace smartview
 				b = blockT<WORD>::parse(parser);
 			}
 
-			if (m_doNickname) parser->advance(sizeof WORD);
-			if (m_doNickname) parser->advance(sizeof DWORD);
+			if (m_doNickname) parser->advance(sizeof(WORD));
+			if (m_doNickname) parser->advance(sizeof(DWORD));
 		}
 
 		const void getProp(SPropValue& prop) noexcept override { prop.Value.b = *b; }
@@ -424,7 +424,7 @@ namespace smartview
 		void parse() override
 		{
 			flt = blockT<float>::parse(parser);
-			if (m_doNickname) parser->advance(sizeof DWORD);
+			if (m_doNickname) parser->advance(sizeof(DWORD));
 		}
 
 		const void getProp(SPropValue& prop) noexcept override { prop.Value.flt = *flt; }
@@ -447,7 +447,7 @@ namespace smartview
 	private:
 		void parse() override
 		{
-			if (m_doNickname) parser->advance(sizeof LARGE_INTEGER);
+			if (m_doNickname) parser->advance(sizeof(LARGE_INTEGER));
 			lpguid = blockT<GUID>::parse(parser);
 		}
 
@@ -484,7 +484,7 @@ namespace smartview
 		void parse() override
 		{
 			err = blockT<SCODE>::parse<DWORD>(parser);
-			if (m_doNickname) parser->advance(sizeof DWORD);
+			if (m_doNickname) parser->advance(sizeof(DWORD));
 		}
 
 		const void getProp(SPropValue& prop) noexcept override { prop.Value.err = *err; }

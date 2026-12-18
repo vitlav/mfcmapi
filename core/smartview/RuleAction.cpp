@@ -396,7 +396,7 @@ namespace smartview
 		}
 
 		// https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxorule/0c74ec4f-896d-425e-9e6d-20c531fe83ce
-		const auto headerSize = sizeof BYTE + 2 * sizeof DWORD;
+		const auto headerSize = sizeof(BYTE) + 2 * sizeof(DWORD);
 		invalidLength = !ActionLength->isSet() || *ActionLength < headerSize;
 		truncated = ActionLength->isSet() && *ActionLength > parser->getSize();
 

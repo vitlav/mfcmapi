@@ -424,7 +424,7 @@ namespace file
 		DWORD stgfmt,
 		DWORD grfAttrs,
 		_In_ STGOPTIONS* pStgOptions,
-		_Pre_null_ void* reserved,
+		void* reserved,
 		_In_ REFIID riid,
 		_Out_ void** ppObjectOpen) noexcept
 	{

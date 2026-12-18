@@ -3,7 +3,7 @@
 
 namespace guid
 {
-#define GUID_ENTRY(guid) {&(guid), L#guid},
+#define GUID_ENTRY(guid) {&(guid), L"" #guid},
 	static GUID_ARRAY_ENTRY g_PropGuidArray[] = {
 		// clang-format off
 		GUID_ENTRY(GUID_NULL)

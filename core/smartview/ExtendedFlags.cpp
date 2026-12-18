@@ -90,7 +90,7 @@ namespace smartview
 		{
 			// Must have at least 2 bytes left to have another flag
 			if (parser->getSize() < 2) break;
-			parser->advance(sizeof BYTE);
+			parser->advance(sizeof(BYTE));
 			const auto cbData = blockT<BYTE>::parse(parser);
 			// Must have at least cbData bytes left to be a valid flag
 			if (parser->getSize() < *cbData) break;
