@@ -160,7 +160,7 @@ void DoPST()
 	wprintf_s(L"Analyzing %ws\n", input.c_str());
 
 	struct _stat64 stats = {};
-	if (FAILED(EC_W32(_wstati64(input.c_str(), &stats))))
+	if (FAILED(EC_W32(_wstat64(input.c_str(), &stats))))
 	{
 		wprintf_s(L"Input file does not exist.\n");
 		if (cli::switchVerbose.isSet())

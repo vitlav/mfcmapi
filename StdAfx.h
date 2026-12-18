@@ -1,5 +1,12 @@
 #pragma once
 
+#if defined(MRMAPI) && defined(__MINGW32__)
+#include <core/stdafx.h>
+#include <shlobj.h>
+#include <shlwapi.h>
+#include <core/utility/error.h>
+#else
+
 // clang-format off
 #pragma warning(disable : 26426) // Warning C26426 Global initializer calls a non-constexpr (i.22)
 #pragma warning(disable : 26446) // Warning C26446 Prefer to use gsl::at() instead of unchecked subscript operator (bounds.4).
@@ -123,3 +130,4 @@ namespace cache
 {
 	constexpr ULONG ulNoMatch = 0xffffffff;
 }
+#endif

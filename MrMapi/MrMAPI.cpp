@@ -30,8 +30,6 @@
 #include <io.h>
 #include <fcntl.h>
 
-// Initialize MFC for LoadString support later on
-void InitMFC() { AfxWinInit(::GetModuleHandle(nullptr), nullptr, ::GetCommandLine(), 0); }
 
 bool PromptForAddInApproval(
 	_In_ const std::vector<addin::AddInApprovalCandidate>& candidates,
@@ -209,12 +207,6 @@ int wmain(_In_ int argc, _In_count_(argc) wchar_t* argv[])
 	{
 		wprintf_s(L"Invalid -EntryID command. Use -Help for syntax.\n");
 		return 2;
-	}
-
-	// Must be first after ParseArgs and PostParseCheck
-	if (ProgOpts.flags & cli::OPT_INITMFC)
-	{
-		InitMFC();
 	}
 
 	if (cli::switchVerbose.isSet())
