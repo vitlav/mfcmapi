@@ -86,6 +86,8 @@ flags = [
     "-D_UNICODE",
     "-DNDEBUG",
     "-fms-extensions",
+    "-include",
+    str(here / "compat.h"),
     f"-ffile-prefix-map={out}=.",
     "-ffunction-sections",
     "-fdata-sections",

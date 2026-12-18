@@ -20,9 +20,9 @@ namespace cache
 		// So we check the string length both ways to make our best guess
 #pragma warning(push)
 #pragma warning(disable : 26490) // Warning C26490 Don't use reinterpret_cast (type.1).
-		const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpwstrName), (SIZE_MAX >> 1));
+		const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpwstrName), RSIZE_MAX);
 #pragma warning(pop)
-		const auto cchWideLen = wcsnlen_s(lpwstrName, (SIZE_MAX >> 1));
+		const auto cchWideLen = wcsnlen_s(lpwstrName, RSIZE_MAX);
 		auto cbName = ULONG();
 
 		if (cchShortLen < cchWideLen)
@@ -335,8 +335,8 @@ namespace cache
 			// lpwstrName is LPWSTR which means it's ALWAYS unicode
 			// But some folks get it wrong and stuff ANSI data in there
 			// So we check the string length both ways to make our best guess
-			const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpNameID->Kind.lpwstrName), (SIZE_MAX >> 1));
-			const auto cchWideLen = wcsnlen_s(lpNameID->Kind.lpwstrName, (SIZE_MAX >> 1));
+			const auto cchShortLen = strnlen_s(reinterpret_cast<LPCSTR>(lpNameID->Kind.lpwstrName), RSIZE_MAX);
+			const auto cchWideLen = wcsnlen_s(lpNameID->Kind.lpwstrName, RSIZE_MAX);
 
 			if ((cchShortLen == 0 && cchWideLen == 0) || cchShortLen < cchWideLen)
 			{

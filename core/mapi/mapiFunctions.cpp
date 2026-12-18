@@ -545,7 +545,7 @@ namespace mapi
 	_Check_return_ LPSTR CopyStringA(_In_z_ LPCSTR src, _In_opt_ const VOID* pParent)
 	{
 		if (!src) return nullptr;
-		auto cb = strnlen_s(src, (SIZE_MAX >> 1)) + 1;
+		auto cb = strnlen_s(src, RSIZE_MAX) + 1;
 		auto dst = mapi::allocate<LPSTR>(static_cast<ULONG>(cb), pParent);
 
 		if (dst)
@@ -559,7 +559,7 @@ namespace mapi
 	_Check_return_ LPWSTR CopyStringW(_In_z_ LPCWSTR src, _In_opt_ const VOID* pParent)
 	{
 		if (!src) return nullptr;
-		auto cch = wcsnlen_s(src, (SIZE_MAX >> 1)) + 1;
+		auto cch = wcsnlen_s(src, RSIZE_MAX) + 1;
 		const auto cb = cch * sizeof(WCHAR);
 		auto dst = mapi::allocate<LPWSTR>(static_cast<ULONG>(cb), pParent);
 

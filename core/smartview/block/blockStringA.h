@@ -12,9 +12,9 @@ namespace smartview
 
 		// Mimic std::string
 		operator const std::string&() const noexcept { return data; }
-		[[nodiscard]] _Ret_z_ const char* c_str() const noexcept { return data.c_str(); }
-		[[nodiscard]] std::string::size_type length() const noexcept { return data.length(); }
-		[[nodiscard]] bool empty() const noexcept { return data.empty(); }
+		_NODISCARD _Ret_z_ const char* c_str() const noexcept { return data.c_str(); }
+		_NODISCARD std::string::size_type length() const noexcept { return data.length(); }
+		_NODISCARD bool empty() const noexcept { return data.empty(); }
 
 		static std::shared_ptr<blockStringA> parse(const std::shared_ptr<binaryParser>& parser, size_t cchChar = -1)
 		{
