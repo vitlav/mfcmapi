@@ -9,7 +9,10 @@ out.mkdir(parents=True, exist_ok=False)
 os.chdir(out)
 sdk = Path(os.environ.get("LLVM_MINGW", "/opt/llvm-mingw-msvcrt-x86_64")).resolve()
 inc = sdk / "include"
-target = "i686-w64-mingw32"
+arch = os.environ.get("ARCH", "x86_64")
+if arch not in ("x86_64", "i686"):
+    raise SystemExit("ARCH must be x86_64 or i686")
+target = arch + "-w64-mingw32"
 
 
 def save(path, text):
@@ -77,11 +80,16 @@ save(
     "console.rc",
     "#include <windows.h>\n#include <core/res/Resource.h>\n#include <core/res/MFCMapi.rc2>\n",
 )
+cppwinrt = Path(os.environ["CPPWINRT_INCLUDE"]).resolve()
+if not (cppwinrt / "winrt/Windows.Data.Json.h").is_file():
+    raise SystemExit("Generate C++/WinRT headers first, see winegcc/README.md")
 flags = [
     "wineg++",
     "-b",
     target,
     "-std=c++23",
+    "-I" + str(cppwinrt),
+    *(["-mcx16"] if target.startswith("x86_64") else []),
     "-DUNICODE",
     "-D_UNICODE",
     "-DNDEBUG",
@@ -111,7 +119,7 @@ lines = [
     "  deps = gcc",
     "  description = CXX $in",
     "rule res",
-    "  command = wrc -m32 -DIDC_STATIC=-1 -DMRMAPI -DUNICODE -DVER_LEGALCOPYRIGHT_YEAR=2026 -Isource -Ialiases -I/usr/include/wine/windows -o $out console.rc",
+    "  command = wrc " + ("-m64 -D_WIN64" if arch == "x86_64" else "-m32") + " -DIDC_STATIC=-1 -DMRMAPI -DUNICODE -DVER_LEGALCOPYRIGHT_YEAR=2026 -Isource -Ialiases -I/usr/include/wine/windows -o $out console.rc",
     "build console.res: res console.rc source/core/res/MFCMapi.rc2 source/core/res/Resource.h source/core/res/bldver.rc",
 ]
 objs = []
@@ -125,7 +133,7 @@ for pr in ("MrMapi/MrMAPI.vcxproj", "mapistub/mapistub.vcxproj", "core/core.vcxp
 lines += [
     "rule link",
     "  description = LINK $out",
-    "  command = bash "
+    f"  command = ARCH={arch} bash "
     + shlex.quote(str(here / "link.sh"))
     + " $out $in > $out.log 2>&1 || (head -60 $out.log; exit 1)",
     "build MrMAPI.exe: link " + " ".join(objs) + " console.res",

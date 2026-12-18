@@ -1,14 +1,31 @@
-# Build 32-bit MrMAPI on Linux
+# Build MrMAPI on Linux
 
 This build uses wineg++ for all 118 C++ source files and wrc for console
-resources. It targets 32-bit Outlook. The GUI still uses MFC.
+resources. The default is x64. Export ARCH=i686 for 32-bit Outlook. The GUI still uses MFC.
 
 Tested on ALT Linux with WINE@Etersoft development tools 11.22.1, Clang and
 LLD 21.1.8, and the LLVM-MinGW 20230614 MSVCRT distribution. The latter
-supplies headers, i686 startup objects, import libraries, libc++ and unwind
-support. Only the files under include, i686-w64-mingw32 and lib/clang are
+supplies headers, target startup objects, import libraries, libc++ and unwind
+support. Only the files under include, the target sysroot and lib/clang are
 used from that distribution. The build also needs Python 3, Bash, Ninja
 and file. Set LLVM_MINGW to the absolute path of the SDK root.
+
+## C++/WinRT
+
+Use the original Microsoft JSON implementation in the application. Generate
+the projection once with curl, unzip, sha256sum, Xvfb and Wine. The script
+checks the pinned NuGet packages and works in a copy of the clean prefix.
+
+    ./winegcc/cppwinrt.sh "${TMPDIR:-/tmp}/mapi-sdk" /path/to/clean-win64-prefix
+    export CPPWINRT_INCLUDE="${TMPDIR:-/tmp}/mapi-sdk/sdk"
+
+Alternatively set CPPWINRT_INCLUDE to a directory containing winrt/Windows.Data.Json.h
+and winrt/Windows.Foundation.Collections.h. At runtime, JSON support requires
+the Wine fix for [#21240](https://bugs.etersoft.ru/show_bug.cgi?id=21240).
+Set WINE64 and WINESERVER to the matching loader and server for the tests.
+The stock 11.22.1-eter1 runtime lacks the required interfaces.
+
+## Build
 
 Run from the root of a checkout with the mapistub submodule initialized.
 
@@ -26,7 +43,7 @@ Run build.sh again with a fresh directory after editing the checkout.
 
 The local tests use a fresh temporary prefix, without a mail profile. They
 check help, a property tag, an error code and the JSON rules formatter.
-check.sh uses the WINE@Etersoft loader and server in /usr/lib/wine-etersoft.
+The default loader and server are in /usr/lib/wine-etersoft.
 The JSON test covers partial results, embedded control characters, UTF-16
 surrogate pairs and rejection of malformed input. No Outlook data is needed.
 

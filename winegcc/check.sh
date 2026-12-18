@@ -9,8 +9,8 @@ if [ "$#" -eq 2 ]; then
     test -f "$template/system.reg"
     cp -a --reflink=auto "$template/." "$WINEPREFIX/"
 fi
-export WINESERVER=/usr/lib/wine-etersoft/wineserver WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml,winedbg.exe='
-wine=/usr/lib/wine-etersoft/wine64
+export WINESERVER=${WINESERVER:-/usr/lib/wine-etersoft/wineserver} WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml,winedbg.exe='
+wine=${WINE64:-/usr/lib/wine-etersoft/wine64}
 echo "Prefix $WINEPREFIX"
 run_test() {
     local log=$1

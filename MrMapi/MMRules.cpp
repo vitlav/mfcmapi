@@ -4,6 +4,12 @@
 #include <MrMapi/MMAcls.h>
 #include <core/utility/error.h>
 #include <core/utility/csv.h>
+#include <winrt/Windows.Data.Json.h>
+#include <winrt/Windows.Foundation.Collections.h>
+#include <roapi.h>
+
+using namespace winrt::Windows::Data::Json;
+
 // Fails on text that cannot convert to UTF-8, such as a lone surrogate, so the report is not written with replacement characters.
 static _Check_return_ HRESULT ValidateReportText(const std::wstring& text)
 {
@@ -13,6 +19,7 @@ static _Check_return_ HRESULT ValidateReportText(const std::wstring& text)
 		CP_UTF8, WC_ERR_INVALID_CHARS, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr));
 }
 
+// Windows.Data.Json can only emit compact text, which has no whitespace outside strings.
 // Structural characters are ASCII and never appear inside a multibyte UTF-8 sequence.
 static std::string IndentJson(const std::string& compact)
 {
@@ -81,51 +88,24 @@ static std::string IndentJson(const std::string& compact)
 	return result;
 }
 
-// Validation above rejects malformed UTF-16. Escape non-ASCII UTF-16 code
-// units directly, including both halves of a supplementary character.
-static void Quote(std::string& out, const std::wstring& value)
+static JsonObject ReportValue(const wchar_t* property, ULONG tag, const mapi::RuleReportValue& value)
 {
-	static constexpr char hex[] = "0123456789abcdef";
-	out += '"';
-	for (const auto c : value)
-	{
-		if (c < 0x20 || c >= 0x7f)
-		{
-			out += "\\u";
-			for (int shift = 12; shift >= 0; shift -= 4) out += hex[(c >> shift) & 15];
-		}
-		else
-		{
-			if (c == '"' || c == '\\') out += '\\';
-			out += static_cast<char>(c);
-		}
-	}
-	out += '"';
-}
-
-static void ReportValue(std::string& out, const char* property, ULONG tag, const mapi::RuleReportValue& value)
-{
-	out += "{\"property\":\"";
-	out += property;
-	out += "\",\"tag\":";
-	Quote(out, strings::format(L"0x%08X", tag));
+	JsonObject object;
+	object.Insert(L"property", JsonValue::CreateStringValue(property));
+	object.Insert(L"tag", JsonValue::CreateStringValue(strings::format(L"0x%08X", tag)));
 	if (value.status != S_OK)
-	{
-		out += ",\"status\":";
-		Quote(out, strings::format(L"0x%08X", value.status));
-	}
-	out += ",\"value\":";
+		object.Insert(L"status", JsonValue::CreateStringValue(strings::format(L"0x%08X", value.status)));
 	if (SUCCEEDED(value.status))
 	{
-		Quote(out, value.raw);
-		if (!value.decoded.empty())
-		{
-			out += ",\"decoded\":";
-			Quote(out, value.decoded);
-		}
+		object.Insert(L"value", JsonValue::CreateStringValue(value.raw));
+		if (!value.decoded.empty()) object.Insert(L"decoded", JsonValue::CreateStringValue(value.decoded));
 	}
-	else out += "null";
-	out += '}';
+	else
+	{
+		object.Insert(L"value", JsonValue::CreateNullValue());
+	}
+
+	return object;
 }
 
 _Check_return_ HRESULT
@@ -144,32 +124,51 @@ FormatRulesReport(const std::vector<mapi::RuleReportRow>& rows, HRESULT tableSta
 		}
 	}
 
-	std::string report = "{\"schemaVersion\":1,\"scope\":\"standard-rule metadata only\",\"complete\":";
-	report += tableStatus == S_OK ? "true" : "false";
-	if (tableStatus != S_OK)
+	const auto initialized = RoInitialize(RO_INIT_SINGLETHREADED);
+	if (FAILED(initialized) && initialized != RPC_E_CHANGED_MODE) return WC_H(initialized);
+
+	struct RuntimeCleanup
 	{
-		report += ",\"tableStatus\":";
-		Quote(report, strings::format(L"0x%08X", tableStatus));
-	}
-	report += ",\"rules\":[";
-	for (const auto& row : rows)
+		bool uninitialize;
+		~RuntimeCleanup()
+		{
+			if (uninitialize)
+			{
+				winrt::clear_factory_cache();
+				RoUninitialize();
+			}
+		}
+	} cleanup{SUCCEEDED(initialized)};
+
+	try
 	{
-		if (&row != &rows.front()) report += ',';
-		report += "{\"id\":";
-		ReportValue(report, "PR_RULE_ID", PR_RULE_ID, row.id);
-		report += ",\"name\":";
-		ReportValue(report, "PR_RULE_NAME", CHANGE_PROP_TYPE(PR_RULE_NAME, PT_UNICODE), row.name);
-		report += ",\"provider\":";
-		ReportValue(report, "PR_RULE_PROVIDER", CHANGE_PROP_TYPE(PR_RULE_PROVIDER, PT_UNICODE), row.provider);
-		report += ",\"sequence\":";
-		ReportValue(report, "PR_RULE_SEQUENCE", PR_RULE_SEQUENCE, row.sequence);
-		report += ",\"state\":";
-		ReportValue(report, "PR_RULE_STATE", PR_RULE_STATE, row.state);
-		report += '}';
+		JsonObject report;
+		report.Insert(L"schemaVersion", JsonValue::CreateNumberValue(1));
+		report.Insert(L"scope", JsonValue::CreateStringValue(L"standard-rule metadata only"));
+		report.Insert(L"complete", JsonValue::CreateBooleanValue(tableStatus == S_OK));
+		if (tableStatus != S_OK)
+			report.Insert(L"tableStatus", JsonValue::CreateStringValue(strings::format(L"0x%08X", tableStatus)));
+		JsonArray values;
+		for (const auto& row : rows)
+		{
+			JsonObject item;
+			item.Insert(L"id", ReportValue(L"PR_RULE_ID", PR_RULE_ID, row.id));
+			item.Insert(L"name", ReportValue(L"PR_RULE_NAME", CHANGE_PROP_TYPE(PR_RULE_NAME, PT_UNICODE), row.name));
+			item.Insert(
+				L"provider",
+				ReportValue(L"PR_RULE_PROVIDER", CHANGE_PROP_TYPE(PR_RULE_PROVIDER, PT_UNICODE), row.provider));
+			item.Insert(L"sequence", ReportValue(L"PR_RULE_SEQUENCE", PR_RULE_SEQUENCE, row.sequence));
+			item.Insert(L"state", ReportValue(L"PR_RULE_STATE", PR_RULE_STATE, row.state));
+			values.Append(item);
+		}
+
+		report.Insert(L"rules", values);
+		json = IndentJson(winrt::to_string(report.Stringify()));
+		return S_OK;
+	} catch (const winrt::hresult_error& error)
+	{
+		return WC_H(error.code());
 	}
-	report += "]}";
-	json = IndentJson(report);
-	return S_OK;
 }
 
 void DoRules(_In_opt_ LPMAPIFOLDER lpFolder) { DumpExchangeTable(PR_RULES_TABLE, lpFolder); }
