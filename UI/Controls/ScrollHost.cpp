@@ -35,7 +35,7 @@ namespace controls
 		info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
 		if (!::GetScrollInfo(m_hWnd, SB_VERT, &info)) return false;
 
-		auto bar = SCROLLBARINFO{sizeof SCROLLBARINFO};
+		auto bar = SCROLLBARINFO{sizeof(SCROLLBARINFO)};
 		if (!WC_D(BOOL, ::GetScrollBarInfo(m_hWnd, OBJID_VSCROLL, &bar))) return false;
 		if (bar.rgstate[0] & (STATE_SYSTEM_INVISIBLE | STATE_SYSTEM_OFFSCREEN)) return false;
 		geometry->bounds = bar.rcScrollBar;

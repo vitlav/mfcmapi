@@ -683,7 +683,7 @@ namespace dialog::editor
 			!::IsWindowVisible(m_hWnd) && m_pParentWnd->GetSafeHwnd() ? m_pParentWnd->GetSafeHwnd() : m_hWnd;
 		const auto monitor = WC_D(HMONITOR, ::MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST));
 		if (!monitor) return false;
-		auto info = MONITORINFO{sizeof MONITORINFO};
+		auto info = MONITORINFO{sizeof(MONITORINFO)};
 		if (!WC_D(BOOL, ::GetMonitorInfo(monitor, &info))) return false;
 		workArea = SIZE{info.rcWork.right - info.rcWork.left, info.rcWork.bottom - info.rcWork.top};
 		return true;

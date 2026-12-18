@@ -99,22 +99,6 @@ for key, value in {
     )
 save(version, text)
 
-for p in (root / "UI").rglob("*"):
-    if p.suffix not in (".h", ".cpp"):
-        continue
-    s = p.read_text()
-    s = re.sub(r"(\bON_[A-Z_]+\([^()\n]*,\s*)([a-zA-Z_]\w*)\)", r"\1&ThisClass::\2)", s)
-    s = s.replace("L#", 'L"" #')
-    s = re.sub(r"(?<![:\w.>])(min|max)\((?!\))", r"std::\1(", s)
-    s = re.sub(
-        r"\bsizeof (WCHAR|CHAR|DWORD|ULONG|BYTE|WORD|GUID|LARGE_INTEGER|SCROLLBARINFO|MONITORINFO)\b",
-        r"sizeof(\1)",
-        s,
-    )
-    if p.suffix == ".cpp":
-        s = s.replace("std::min(", "GuiMin(").replace("std::max(", "GuiMax(")
-    p.write_text(s)
-
 flags = [
     "wineg++",
     "-b",
@@ -124,6 +108,8 @@ flags = [
     "-D_UNICODE",
     "-DNDEBUG",
     "-fms-extensions",
+    "-include",
+    str(here / "compat.h"),
     "-fno-delete-null-pointer-checks",
     "-Wno-ignored-attributes",
     "-Wno-invalid-offsetof",
@@ -162,8 +148,7 @@ gui_flags = shlex.join(
         "-D_WINDOWS",
         "-I" + str(openmfc / "include/openmfc"),
         "-I" + str(openmfc / "include"),
-        "-include",
-        str(here / "compat.h"),
+        "-DOPENMFC_LEGACY_HANDLERS",
     ]
 )
 

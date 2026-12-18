@@ -3,7 +3,7 @@
 This branch builds the graphical application from tag 26.0.26337.01.
 The console port lives on the separate codex/mrmapi-winegcc branch.
 Initialize the mapistub submodule at the commit recorded in this checkout.
-Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/$(git -C openfull rev-parse HEAD)/winegcc)
+Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/5ca414cf4d2e7d32680a8e483f08427c51fc78ae/winegcc)
 from branch codex/winegcc-x64. Its sources link directly into the EXE.
 
 ## Build
@@ -17,8 +17,10 @@ Bash, Python 3, Ninja and file. Run from the repository root.
 
 Choose a new build directory. Set JSON_INCLUDE to the parent of nlohmann
 if the headers are outside /usr/include. The script stages source files,
-resolves include case differences and adapts message handler pointers,
-mixed integer types, sizeof syntax and version resources for Clang and wrc.
+resolves include case differences and prepares version resources for wrc.
+UI sources are compiled without textual substitutions. OpenMFC accepts
+bare handler names with OPENMFC_LEGACY_HANDLERS. The forced compat.h
+header supplies CRT/SAL names and macro-free min/max overloads.
 It builds the project C++ sources with wineg++ targeting x86_64-w64-mingw32.
 The output is MFCMAPI.exe, a PE32+ Windows GUI executable. Build logs
 and per-object compiler diagnostics remain in the output directory.

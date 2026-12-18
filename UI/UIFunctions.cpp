@@ -603,8 +603,8 @@ namespace ui
 		const auto style = ::GetWindowLongPtr(hWnd, GWL_STYLE);
 		if ((style & (WS_HSCROLL | WS_VSCROLL)) != (WS_HSCROLL | WS_VSCROLL)) return;
 
-		auto horizontal = SCROLLBARINFO{sizeof SCROLLBARINFO};
-		auto vertical = SCROLLBARINFO{sizeof SCROLLBARINFO};
+		auto horizontal = SCROLLBARINFO{sizeof(SCROLLBARINFO)};
+		auto vertical = SCROLLBARINFO{sizeof(SCROLLBARINFO)};
 		if (!WC_D(BOOL, ::GetScrollBarInfo(hWnd, OBJID_HSCROLL, &horizontal)) ||
 			!WC_D(BOOL, ::GetScrollBarInfo(hWnd, OBJID_VSCROLL, &vertical)) ||
 			(horizontal.rgstate[0] & (STATE_SYSTEM_INVISIBLE | STATE_SYSTEM_OFFSCREEN)) != 0 ||
