@@ -39,8 +39,8 @@ namespace smartview
 		{
 			// Must have at least 2 bytes left to have another flag
 			if (parser->getSize() < sizeof(DWORD) * 3 + sizeof(WORD)) break;
-			static_cast<void>(parser->advance(sizeof DWORD));
-			static_cast<void>(parser->advance(sizeof DWORD));
+			static_cast<void>(parser->advance(sizeof(DWORD)));
+			static_cast<void>(parser->advance(sizeof(DWORD)));
 			const auto len1 = blockT<DWORD>::parse(parser);
 			parser->advance(*len1);
 			const auto len2 = blockT<WORD>::parse(parser);

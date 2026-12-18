@@ -1839,7 +1839,7 @@ There are a few known causes for this.\r\n\
 Use 'Open Public Folder Store...' on the MDB menu and check 'Use Admin Privileges' to open the Public Folder store.\r\n\
 3 - There may be corruption or invalid permissions on the deleted folders.\r\n\
 Display the ACL Table for the folder.  Look for DNs that don't resolve.  If so, consider temporarily recreating objects that match the DNs exactly.\r\n\
-4 - The folder being restored is in a Public Folder store and the virus scanner was updated after the folder was deleted.\r\n
+4 - The folder being restored is in a Public Folder store and the virus scanner was updated after the folder was deleted.\r\n\
 Either use OWA to restore the folder or disable virus scanning to allow the folder to be restored"
 IDS_EDFORMVIEWERNULLPARENT "Form Viewer created with a NULL parent!"
 IDS_EDACTIVATENEXT "ActivateNext returned S_OK but no persist!"

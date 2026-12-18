@@ -119,7 +119,7 @@ namespace file
 
 		// We couldn't build the string we wanted, so try something shorter
 		// Compute a shorter subject length that should fit.
-		const auto maxSubj = maxFile - min(MAXBIN, szBin.length()) - 1;
+		const auto maxSubj = maxFile - std::min<size_t>(MAXBIN, szBin.length()) - 1;
 		auto szFile = cleanSubj.substr(0, maxSubj) + szBin.substr(0, MAXBIN);
 		output::DebugPrint(output::dbgLevel::Generic, L"BuildFileNameAndPath shorter file = \"%ws\"\n", szFile.c_str());
 		output::DebugPrint(output::dbgLevel::Generic, L"BuildFileNameAndPath new length = %d\n", szFile.length());

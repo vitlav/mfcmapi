@@ -13,7 +13,7 @@ namespace smartview
 		ulPropTag = blockT<ULONG>::create(
 			PROP_TAG(*PropType, *PropID), PropType->getSize() + PropID->getSize(), PropType->getOffset());
 
-		if (m_doNickname) static_cast<void>(parser->advance(sizeof DWORD)); // reserved
+		if (m_doNickname) static_cast<void>(parser->advance(sizeof(DWORD))); // reserved
 
 		value = getPVParser(*ulPropTag, m_doNickname, m_doRuleProcessing);
 		if (value)

@@ -99,9 +99,9 @@ namespace smartview
 			const auto cbRemainingBytes = parser->getSize();
 			// Since the format for SFST_FILTERSTREAM isn't documented, just assume that everything remaining
 			// is part of this bucket. We leave DWORD space for the final skip block, which should be empty
-			if (cbRemainingBytes > sizeof DWORD)
+			if (cbRemainingBytes > sizeof(DWORD))
 			{
-				m_AdvancedSearchBytes = blockBytes::parse(parser, cbRemainingBytes - sizeof DWORD);
+				m_AdvancedSearchBytes = blockBytes::parse(parser, cbRemainingBytes - sizeof(DWORD));
 			}
 		}
 
