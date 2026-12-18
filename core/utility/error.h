@@ -247,7 +247,7 @@ namespace error
 // Execute a W32 function which returns ERROR_SUCCESS on success, log error, and swallow error
 // Will display dialog on error
 #define EC_W32_S(fnx) \
-	error::ReportResult_S(HRESULT_FROM_WIN32(fnx), {error::Flags::ShowDialog}, {#fnx, __FILE__, __LINE__})
+	static_cast<void>(EC_W32(fnx))
 
 // Execute a W32 function which returns ERROR_SUCCESS on success, log error, and return HRESULT_FROM_WIN32
 // Will not display an error dialog
@@ -255,7 +255,7 @@ namespace error
 
 // Execute a W32 function which returns ERROR_SUCCESS on success, log error, and swallow error
 // Will not display an error dialog
-#define WC_W32_S(fnx) error::ReportResult_S(HRESULT_FROM_WIN32(fnx), {}, {#fnx, __FILE__, __LINE__})
+#define WC_W32_S(fnx) static_cast<void>(WC_W32(fnx))
 
 // Execute a bool/BOOL function; return S_OK on success or a captured last-error failure
 // Returns HRESULT, not BOOL; use FAILED/SUCCEEDED
