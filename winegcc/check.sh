@@ -1,9 +1,14 @@
 #!/bin/bash
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
+if [ "$#" -eq 2 ]; then template=$(realpath "$2"); fi
 cd "$1"
 WINEPREFIX=$(mktemp -d "${TMPDIR:-/tmp}/mrmapi-wine.XXXXXXXX")
 export WINEPREFIX
+if [ "$#" -eq 2 ]; then
+    test -f "$template/system.reg"
+    cp -a --reflink=auto "$template/." "$WINEPREFIX/"
+fi
 export WINESERVER=/usr/lib/wine-etersoft/wineserver WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml,winedbg.exe='
 wine=/usr/lib/wine-etersoft/wine64
 echo "Prefix $WINEPREFIX"

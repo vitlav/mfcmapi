@@ -29,3 +29,8 @@ check help, a property tag, an error code and the JSON rules formatter.
 check.sh uses the WINE@Etersoft loader and server in /usr/lib/wine-etersoft.
 The JSON test covers partial results, embedded control characters, UTF-16
 surrogate pairs and rejection of malformed input. No Outlook data is needed.
+
+For environments where the initial wineboot cannot finish, pass an idle
+clean template prefix as the second argument to check.sh. The tests use
+a disposable copy. The build supplies CRT/SAL names and unqualified
+min/max overloads through winegcc/compat.h for the shared MAPI sources.
