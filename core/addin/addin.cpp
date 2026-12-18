@@ -749,7 +749,7 @@ namespace addin
 		std::vector<T>& Target,
 		_Inout_bytecap_x_(cSource* width) T* Source,
 		_In_ size_t cSource,
-		_In_ int (__cdecl *Comparison)(void*, const void*, const void*))
+		_In_ _CoreCrtSecureSearchSortCompareFunction Comparison)
 	{
 		// Sort the source array
 		qsort_s(Source, cSource, sizeof(T), Comparison, nullptr);

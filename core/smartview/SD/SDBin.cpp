@@ -43,7 +43,7 @@ namespace smartview
 			originalOffset = parser->getOffset();
 			parser->setOffset(newOffset);
 			OwnerSid = block::parse<SIDBin>(parser, false);
-			postSdOffset = std::max(postSdOffset, parser->getOffset());
+			postSdOffset = max(postSdOffset, parser->getOffset());
 			parser->setOffset(originalOffset);
 		}
 
@@ -54,7 +54,7 @@ namespace smartview
 			originalOffset = parser->getOffset();
 			parser->setOffset(newOffset);
 			GroupSid = block::parse<SIDBin>(parser, false);
-			postSdOffset = std::max(postSdOffset, parser->getOffset());
+			postSdOffset = max(postSdOffset, parser->getOffset());
 			parser->setOffset(originalOffset);
 		}
 
@@ -65,7 +65,7 @@ namespace smartview
 			originalOffset = parser->getOffset();
 			parser->setOffset(newOffset);
 			Sacl = block::parse<ACLBin>(parser, false);
-			postSdOffset = std::max(postSdOffset, parser->getOffset());
+			postSdOffset = max(postSdOffset, parser->getOffset());
 			parser->setOffset(originalOffset);
 		}
 
@@ -76,7 +76,7 @@ namespace smartview
 			originalOffset = parser->getOffset();
 			parser->setOffset(newOffset);
 			Dacl = block::parse<ACLBin>(parser, false);
-			postSdOffset = std::max(postSdOffset, parser->getOffset());
+			postSdOffset = max(postSdOffset, parser->getOffset());
 			parser->setOffset(originalOffset);
 		}
 

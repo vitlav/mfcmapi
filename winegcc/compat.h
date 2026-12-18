@@ -1,5 +1,27 @@
 #pragma once
 #include <algorithm>
+#include <cstdint>
 #include <type_traits>
-template <class A, class B> auto GuiMin(A a, B b) { return std::min<std::common_type_t<A, B>>(a, b); }
-template <class A, class B> auto GuiMax(A a, B b) { return std::max<std::common_type_t<A, B>>(a, b); }
+
+// The MSVC CRT and SAL provide these names, the MinGW 20230614 headers do not.
+#ifndef RSIZE_MAX
+#define RSIZE_MAX (SIZE_MAX >> 1)
+#endif
+#ifndef _NODISCARD
+#define _NODISCARD [[nodiscard]]
+#endif
+#ifndef _Pre_null_
+#define _Pre_null_
+#endif
+using _CoreCrtSecureSearchSortCompareFunction = int (__cdecl *)(void*, const void*, const void*);
+
+// Keep Windows-style unqualified calls usable without min/max macros.
+// Return a value for mixed arithmetic arguments to avoid dangling references.
+using std::min;
+using std::max;
+template<class A, class B>
+    requires (std::is_arithmetic_v<A> && std::is_arithmetic_v<B> && !std::is_same_v<A,B>)
+constexpr auto min(A a, B b) { return std::min<std::common_type_t<A,B>>(a,b); }
+template<class A, class B>
+    requires (std::is_arithmetic_v<A> && std::is_arithmetic_v<B> && !std::is_same_v<A,B>)
+constexpr auto max(A a, B b) { return std::max<std::common_type_t<A,B>>(a,b); }

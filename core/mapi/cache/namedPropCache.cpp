@@ -61,7 +61,7 @@ namespace cache
 			auto iTag = ulLowerBound;
 			while (iTag <= ulUpperBound && iTag < __UPPERBOUND)
 			{
-				auto end = std::min(iTag + batchSize - 1, ulUpperBound);
+				auto end = min(iTag + batchSize - 1, ulUpperBound);
 
 				std::vector<std::shared_ptr<namedPropCacheEntry>> range;
 				range.reserve(batchSize);

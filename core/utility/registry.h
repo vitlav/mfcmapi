@@ -131,11 +131,11 @@ namespace registry
 			return *this;
 		}
 
-		[[nodiscard]] std::wstring::size_type length() const noexcept { return szCurSTRING.length(); }
-		[[nodiscard]] bool empty() const noexcept { return szCurSTRING.empty(); }
+		_NODISCARD std::wstring::size_type length() const noexcept { return szCurSTRING.length(); }
+		_NODISCARD bool empty() const noexcept { return szCurSTRING.empty(); }
 		void clear() noexcept { szCurSTRING.clear(); }
 		void push_back(const wchar_t _Ch) { szCurSTRING.push_back(_Ch); }
-		[[nodiscard]] std::wstring::reference operator[](const std::wstring::size_type _Off) noexcept
+		_NODISCARD std::wstring::reference operator[](const std::wstring::size_type _Off) noexcept
 		{
 			return szCurSTRING[_Off];
 		}
