@@ -76,10 +76,6 @@ for p in files:
 alias("ShlObj.h")
 if not (aliases / "Res").is_symlink():
     (aliases / "Res").symlink_to(root / "core/res")
-# Keep case-sensitive aliases and Clang-specific syntax local to the build.
-(aliases / "nlohmann").symlink_to(
-    Path(os.environ.get("JSON_INCLUDE", "/usr/include")) / "nlohmann"
-)
 for asset in (src / "core/res").iterdir():
     if asset.suffix.lower() in (".bmp", ".cur", ".ico"):
         (root / "core/res" / asset.name).symlink_to(asset)
@@ -99,11 +95,16 @@ for key, value in {
     )
 save(version, text)
 
+cppwinrt = Path(os.environ["CPPWINRT_INCLUDE"]).resolve()
+if not (cppwinrt / "winrt/Windows.Data.Json.h").is_file():
+    raise SystemExit("Generate C++/WinRT headers first, see winegcc/README.md")
 flags = [
     "wineg++",
     "-b",
     target,
     "-std=c++23",
+    "-I" + str(cppwinrt),
+    *(["-mcx16"] if target.startswith("x86_64") else []),
     "-DUNICODE",
     "-D_UNICODE",
     "-DNDEBUG",
@@ -176,5 +177,11 @@ lines += [
     + " $out $in > $out.log 2>&1 || (head -60 $out.log; exit 1)",
     "build MFCMAPI.exe: link " + " ".join(objs) + " gui.res",
     "default MFCMAPI.exe",
+]
+save(root / "check-themes.cpp", (here / "check-themes.cpp").read_text())
+lines += [
+    "build check-themes.o: cpp source/check-themes.cpp",
+    "  extra = " + gui_flags,
+    "build check-themes.exe: link check-themes.o " + " ".join(objs) + " gui.res",
 ]
 save("build.ninja", "\n".join(lines) + "\n")

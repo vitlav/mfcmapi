@@ -6,17 +6,31 @@ Initialize the mapistub submodule at the commit recorded in this checkout.
 Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/5ca414cf4d2e7d32680a8e483f08427c51fc78ae/winegcc)
 from branch codex/winegcc-x64. Its sources link directly into the EXE.
 
+## C++/WinRT
+
+Use the original Microsoft JSON implementation in the application. Generate
+the projection once with curl, unzip, sha256sum, Xvfb and Wine. The script
+checks the pinned NuGet packages and works in a copy of the clean prefix.
+
+    ./winegcc/cppwinrt.sh "${TMPDIR:-/tmp}/mapi-sdk" /path/to/clean-win64-prefix
+    export CPPWINRT_INCLUDE="${TMPDIR:-/tmp}/mapi-sdk/sdk"
+
+Alternatively set CPPWINRT_INCLUDE to a directory containing winrt/Windows.Data.Json.h
+and winrt/Windows.Foundation.Collections.h. At runtime, JSON support requires
+the Wine fix for [#21240](https://bugs.etersoft.ru/show_bug.cgi?id=21240).
+Set WINE64 and WINESERVER to the matching loader and server for the tests.
+The stock 11.22.1-eter1 runtime lacks the required interfaces.
+
 ## Build
 
 Tested on ALT Linux with WINE@Etersoft 11.22.1-eter1 development tools,
-Clang and LLD 21.1.8, LLVM-MinGW 20230614 MSVCRT, nlohmann/json headers,
+Clang and LLD 21.1.8, LLVM-MinGW 20230614 MSVCRT,
 Bash, Python 3, Ninja and file. Run from the repository root.
 
     export LLVM_MINGW=/opt/llvm-mingw-msvcrt-x86_64
     JOBS=6 ./winegcc/build.sh /path/to/openmfc "${TMPDIR:-/tmp}/mfcmapi-build"
 
-Choose a new build directory. Set JSON_INCLUDE to the parent of nlohmann
-if the headers are outside /usr/include. The script stages source files,
+Choose a new build directory. The script stages source files,
 resolves include case differences and prepares version resources for wrc.
 UI sources are compiled without textual substitutions. OpenMFC accepts
 bare handler names with OPENMFC_LEGACY_HANDLERS. The forced compat.h
@@ -40,9 +54,16 @@ titles, dismisses About, clicks Session and closes with Alt+F4. Check
 menu.png in the printed test directory to verify the menu visually.
 The second launch also exercises the existing registry key.
 
+To exercise the original theme parser with the examples from the checkout,
+build the console test and pass an absolute Windows directory containing
+the JSON files. Use a disposable prefix and the patched Wine runtime.
+
+    ninja -C "${TMPDIR:-/tmp}/mfcmapi-build" check-themes.exe
+    xvfb-run -a "$WINE64" "${TMPDIR:-/tmp}/mfcmapi-build/check-themes.exe" 'C:\themes'
+
 ## Limits
 
 This is a startup port. The OpenMFC backend implements a subset of MFC.
 The test does not log on to MAPI or validate live stores, add-ins, external
 themes or all editor dialogs. A 64-bit MAPI provider is needed for mail
-testing. No changes to Wine are required by the build.
+testing.

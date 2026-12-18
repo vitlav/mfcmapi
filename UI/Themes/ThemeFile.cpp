@@ -3,13 +3,9 @@
 #include <UI/Themes/BuiltinThemes.h>
 #include <UI/Themes/CssNamedColors.h>
 #include <core/utility/error.h>
-#ifdef __MINGW32__
-#include "PortableJson.h"
-#else
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <roapi.h>
-#endif
 #include <filesystem>
 #include <fstream>
 #include <cmath>
@@ -60,25 +56,17 @@ namespace ui::theme
 
 	static_assert(std::size(roleNames) == static_cast<size_t>(uiColor::UIEnd));
 
-#ifndef __MINGW32__
 	using JsonObject = winrt::Windows::Data::Json::JsonObject;
 	using JsonArray = winrt::Windows::Data::Json::JsonArray;
-#endif
 
 	template <typename Call> static bool ReadJsonApi(Call&& call, const std::wstring_view context, std::wstring& error)
 	{
 		try
 		{
 			call();
-#ifdef __MINGW32__
-		} catch (const std::exception& exception)
-		{
-			error = std::wstring(context) + L": " + JsonWide(exception.what());
-#else
 		} catch (const winrt::hresult_error& exception)
 		{
 			error = std::wstring(context) + L": " + exception.message().c_str();
-#endif
 			return false;
 		}
 
@@ -106,14 +94,10 @@ namespace ui::theme
 	{
 		return ReadJsonApi(
 			[&] {
-#ifdef __MINGW32__
-				for (const auto& property : object.value.items()) keys.emplace_back(JsonWide(property.key()));
-#else
 				for (const auto& property : object)
 				{
 					keys.emplace_back(property.Key());
 				}
-#endif
 			},
 			L"Object fields",
 			error);
@@ -486,7 +470,6 @@ namespace ui::theme
 	bool ParseThemeFile(const std::wstring_view json, ThemeDefinition& definition, std::wstring& error)
 	{
 		error.clear();
-#ifndef __MINGW32__
 		const auto initialized = RoInitialize(RO_INIT_SINGLETHREADED);
 		if (FAILED(initialized) && initialized != RPC_E_CHANGED_MODE)
 		{
@@ -510,7 +493,6 @@ namespace ui::theme
 			}
 		} cleanup{SUCCEEDED(initialized)};
 
-#endif
 		auto object = JsonObject{nullptr};
 		bool parsed{};
 		if (!ReadJsonApi([&] { parsed = JsonObject::TryParse(json, object); }, L"JSON", error)) return false;
@@ -592,11 +574,7 @@ namespace ui::theme
 		if (error)
 		{
 			catalog.errors.push_back(
-#ifdef __MINGW32__
-				{directory, L"Directory error " + std::to_wstring(error.value())});
-#else
 				{directory, winrt::hresult_error{HRESULT_FROM_WIN32(error.value())}.message().c_str()});
-#endif
 		}
 
 		std::sort(paths.begin(), paths.end());
