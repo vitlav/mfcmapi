@@ -32,7 +32,7 @@
 
 namespace error
 {
-#define ERROR_ENTRY(_fName) {(ULONG) _fName, L"" #_fName},
+#define ERROR_ENTRY(_fName) {(ULONG) _fName, L#_fName},
 
 	// These are sorted in increasing order, with no duplicates
 	// We have no logic for handling duplicate error codes

@@ -74,6 +74,8 @@ for p in files:
     for h in re.findall(r'^\s*#\s*include\s*[<"]([^>"]+)', text, re.M):
         alias(h)
 alias("ShlObj.h")
+if not re.search(r"__CRT_UUID_DECL\s*\(\s*ITextDocument\s*,", (inc / "tom.h").read_text()):
+    (aliases / "tom.h").symlink_to(openmfc / "winegcc/compat/tom.h")
 if not (aliases / "Res").is_symlink():
     (aliases / "Res").symlink_to(root / "core/res")
 for asset in (src / "core/res").iterdir():
@@ -109,6 +111,10 @@ flags = [
     "-D_UNICODE",
     "-DNDEBUG",
     "-fms-extensions",
+    # MSVC wide stringification (L#arg), with C++ character types and MinGW's GNU CRT declarations.
+    "-fms-compatibility",
+    "-fms-compatibility-version=19.38",
+    "-fgnuc-version=4.2.1",
     "-include",
     str(here / "compat.h"),
     "-fno-delete-null-pointer-checks",

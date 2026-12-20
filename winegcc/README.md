@@ -3,7 +3,7 @@
 This branch builds the graphical application from tag 26.0.26337.01.
 The console port lives on the separate codex/mrmapi-winegcc branch.
 Initialize the mapistub submodule at the commit recorded in this checkout.
-Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/5ca414cf4d2e7d32680a8e483f08427c51fc78ae/winegcc)
+Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/9d76b42cadd6d09d6d08a73688d7f68774f054e1/winegcc)
 from branch codex/winegcc-x64. Its sources link directly into the EXE.
 
 ## C++/WinRT
@@ -67,3 +67,7 @@ This is a startup port. The OpenMFC backend implements a subset of MFC.
 The test does not log on to MAPI or validate live stores, add-ins, external
 themes or all editor dialogs. A 64-bit MAPI provider is needed for mail
 testing.
+
+Clang's MS compatibility mode supports the original L#arg wide strings.
+The MS compatibility version enables char16_t and char32_t, and the GNU
+version flag keeps MinGW's GNU declarations available to libc++.
