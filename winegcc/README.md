@@ -51,3 +51,7 @@ For environments where the initial wineboot cannot finish, pass an idle
 clean template prefix as the second argument to check.sh. The tests use
 a disposable copy. The build supplies CRT/SAL names and unqualified
 min/max overloads through winegcc/compat.h for the shared MAPI sources.
+
+Clang's MS compatibility mode supports the original L#arg wide strings.
+The MS compatibility version enables char16_t and char32_t, and the GNU
+version flag keeps MinGW's GNU declarations available to libc++.

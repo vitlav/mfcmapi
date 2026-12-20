@@ -94,6 +94,10 @@ flags = [
     "-D_UNICODE",
     "-DNDEBUG",
     "-fms-extensions",
+    # MSVC wide stringification (L#arg), with C++ character types and MinGW's GNU CRT declarations.
+    "-fms-compatibility",
+    "-fms-compatibility-version=19.38",
+    "-fgnuc-version=4.2.1",
     "-include",
     str(here / "compat.h"),
     f"-ffile-prefix-map={out}=.",
