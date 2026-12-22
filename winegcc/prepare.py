@@ -106,6 +106,9 @@ flags = [
     "-I" + str(cppwinrt),
     *(["-mcx16"] if target.startswith("x86_64") else []),
     "-DUNICODE",
+    # MinGW omits its single-evaluation HRESULT_FROM_WIN32 inline at -O0.
+    "-O1",
+    "-DINLINE_HRESULT_FROM_WIN32",
     "-D_UNICODE",
     "-DNDEBUG",
     "-fms-extensions",
