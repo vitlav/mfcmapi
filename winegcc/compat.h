@@ -13,6 +13,10 @@
 #ifndef _Pre_null_
 #define _Pre_null_
 #endif
+// MinGW disables legacy SAL __in for GNU C++ because of libstdc++ parameter names.
+#if defined(_LIBCPP_VERSION) && !defined(__in)
+#define __in _In_
+#endif
 using _CoreCrtSecureSearchSortCompareFunction = int (__cdecl *)(void*, const void*, const void*);
 
 // Keep Windows-style unqualified calls usable without min/max macros.
