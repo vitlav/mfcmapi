@@ -82,15 +82,13 @@ for asset in (src / "core/res").iterdir():
     if asset.suffix.lower() in (".bmp", ".cur", ".ico"):
         (root / "core/res" / asset.name).symlink_to(asset)
 (root / "core/res/MFCMAPI64x64_Logo.bmp").symlink_to("MFCMAPI64x64_logo.bmp")
-# wrc does not expand MSVC's nested stringification in the version resource.
+# Use the release numbers from the tag for the numeric and string versions.
 version = root / "core/res/bldver.rc"
 text = version.read_text()
 for key, value in {
     "rmj": "26",
     "rup": "26337",
-    "rmn": "1",
-    "INET_VERSION": '"26.0.26337.01"',
-    "VER_LEGALCOPYRIGHT_YEARS": '"1999-2026"',
+    "rmn": "01",
 }.items():
     text = re.sub(
         r"^#define " + key + r" +.*", "#define " + key + " " + value, text, flags=re.M
@@ -147,7 +145,7 @@ lines = [
     "  command = wrc -m64 -D_WIN64 -DUNICODE -DVER_LEGALCOPYRIGHT_YEAR=2026 -Isource -Ialiases -I/usr/include/wine/windows -I"
     + shlex.quote(str(inc))
     + " -o $out $in",
-    "build gui.res: res source/core/res/MFCMapi.rc",
+    "build gui.res: res source/core/res/MFCMapi.rc | source/core/res/MFCMapi.rc2 source/core/res/bldver.rc source/core/res/Resource.h",
 ]
 objs = []
 gui_flags = shlex.join(

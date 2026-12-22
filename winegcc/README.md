@@ -6,6 +6,16 @@ Initialize the mapistub submodule at the commit recorded in this checkout.
 Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/9d76b42cadd6d09d6d08a73688d7f68774f054e1/winegcc)
 from branch codex/winegcc-x64. Its sources link directly into the EXE.
 
+Use wrc from [Wine !492](https://gitlab.eterfund.ru/wine/wine-rebased/-/merge_requests/492)
+or a build containing those fixes. Put that wrc first on PATH before
+running the build. For an uninstalled build, a wrapper can select its NLS
+data as well.
+
+    #!/bin/sh
+    exec /path/to/build/tools/wrc/wrc --nls-dir=/path/to/wine/nls "$@"
+
+The original MFCMapi.rc2 contains a multiline string that older wrc rejects.
+
 ## C++/WinRT
 
 Use the original Microsoft JSON implementation in the application. Generate
