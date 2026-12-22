@@ -49,6 +49,13 @@ headers = {
     for p in d.iterdir()
     if p.is_file()
 }
+# Prefer the target SDK, then the Wine development headers.
+if "appxpackaging.h" not in headers:
+    wine_inc = Path(os.environ.get("WINE_INCLUDE", "/usr/include/wine/windows")).resolve()
+    appx = wine_inc / "appxpackaging.h"
+    if not appx.is_file():
+        raise SystemExit("Set WINE_INCLUDE to the Wine include directory containing appxpackaging.h")
+    headers["appxpackaging.h"] = appx
 aliases = out / "aliases"
 aliases.mkdir(exist_ok=True)
 

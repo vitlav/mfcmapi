@@ -6,7 +6,7 @@
 #include <core/utility/output.h>
 #include <core/utility/error.h>
 #include <appmodel.h>
-
+#include <AppxPackaging.h>
 
 namespace version
 {
@@ -45,17 +45,17 @@ namespace version
 		return szOut;
 	}
 
-	LPCWSTR AppArchitectureToString(const UINT32 a)
+	LPCWSTR AppArchitectureToString(const APPX_PACKAGE_ARCHITECTURE a)
 	{
 		switch (a)
 		{
-		case PROCESSOR_ARCHITECTURE_INTEL:
+		case APPX_PACKAGE_ARCHITECTURE_X86:
 			return L"x86";
-		case PROCESSOR_ARCHITECTURE_ARM:
+		case APPX_PACKAGE_ARCHITECTURE_ARM:
 			return L"arm";
-		case PROCESSOR_ARCHITECTURE_AMD64:
+		case APPX_PACKAGE_ARCHITECTURE_X64:
 			return L"x64";
-		case PROCESSOR_ARCHITECTURE_NEUTRAL:
+		case APPX_PACKAGE_ARCHITECTURE_NEUTRAL:
 			return L"neutral";
 		default:
 			return L"?";
@@ -155,7 +155,7 @@ namespace version
 					package_id->version.Minor,
 					package_id->version.Build,
 					package_id->version.Revision,
-					AppArchitectureToString(static_cast<UINT32>(package_id->processorArchitecture)));
+					AppArchitectureToString(static_cast<APPX_PACKAGE_ARCHITECTURE>(package_id->processorArchitecture)));
 			}
 		}
 
