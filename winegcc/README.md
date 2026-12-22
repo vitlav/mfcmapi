@@ -16,6 +16,13 @@ data as well.
 
 The original MFCMapi.rc2 contains a multiline string that older wrc rejects.
 
+For AppxPackaging.h the build prefers the target SDK. With LLVM-MinGW
+20230614 use appxpackaging.h from [Wine !503](https://gitlab.eterfund.ru/wine/wine-rebased/-/merge_requests/503).
+The default directory is /usr/include/wine/windows. To use a checkout or
+a different install prefix, set the directory before running build.sh.
+
+    export WINE_INCLUDE=/path/to/wine/include
+
 ## C++/WinRT
 
 Use the original Microsoft JSON implementation in the application. Generate
