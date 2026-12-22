@@ -25,3 +25,9 @@ constexpr auto min(A a, B b) { return std::min<std::common_type_t<A,B>>(a,b); }
 template<class A, class B>
     requires (std::is_arithmetic_v<A> && std::is_arithmetic_v<B> && !std::is_same_v<A,B>)
 constexpr auto max(A a, B b) { return std::max<std::common_type_t<A,B>>(a,b); }
+
+// Smart View compares a parsed size with the remaining buffer length.
+namespace smartview { template<class T> class blockT; }
+template<class T, class U>
+    requires (std::is_arithmetic_v<T> && std::is_arithmetic_v<U>)
+constexpr auto min(const smartview::blockT<T>& a, U b) { return min(a.getData(), b); }
