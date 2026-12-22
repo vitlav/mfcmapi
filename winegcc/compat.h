@@ -3,6 +3,15 @@
 #include <cstdint>
 #include <type_traits>
 
+#if defined(MRMAPI) && defined(_USE_32BIT_TIME_T)
+// MinGW x86 uses 32-bit timestamps for _wstati64, but MrMAPI passes a _stat64.
+#include <sys/stat.h>
+inline int _wstati64(const wchar_t* path, struct _stat64* info)
+{
+    return _wstat64(path, info);
+}
+#endif
+
 // The MSVC CRT and SAL provide these names, the MinGW 20230614 headers do not.
 #ifndef RSIZE_MAX
 #define RSIZE_MAX (SIZE_MAX >> 1)
