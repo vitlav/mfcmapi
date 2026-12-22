@@ -9,7 +9,7 @@ namespace smartview
 		// Size here will be the length of the serialized entry ID
 		// We'll have to round it up to a multiple of 4 to read off padding
 		dwSize = blockT<DWORD>::parse(parser);
-		const auto ulSize = std::min<size_t>(dwSize->getData(), parser->getSize());
+		const auto ulSize = min(*dwSize, parser->getSize());
 
 		lpEntryID = block::parse<EntryIdStruct>(parser, ulSize, true);
 
