@@ -37,6 +37,9 @@ files = [
     if p.suffix.lower() in (".h", ".cpp", ".rc", ".rc2")
 ]
 files.append(src / "StdAfx.h")
+# Embed the same application manifest as the Visual Studio build (RT_MANIFEST, ID 1).
+Path("application.manifest").symlink_to(src / "mfcmapi.exe.manifest")
+save("manifest.rc", 'LANGUAGE 0, 0\n1 24 "application.manifest"\n')
 root = out / "source"
 for p in files:
     save(
@@ -155,6 +158,7 @@ lines = [
     "  command = wrc -m64 -D_WIN64 -DUNICODE -DVER_LEGALCOPYRIGHT_YEAR=2026 -Isource -Ialiases -I/usr/include/wine/windows -I"
     + shlex.quote(str(inc))
     + " -o $out $in",
+    "build manifest.res: res manifest.rc | application.manifest",
     "build gui.res: res source/core/res/MFCMapi.rc | source/core/res/MFCMapi.rc2 source/core/res/bldver.rc source/core/res/Resource.h",
 ]
 objs = []
@@ -189,7 +193,7 @@ lines += [
     "  command = bash "
     + shlex.quote(str(here / "link.sh"))
     + " $out $in > $out.log 2>&1 || (head -60 $out.log; exit 1)",
-    "build MFCMAPI.exe: link " + " ".join(objs) + " gui.res",
+    "build MFCMAPI.exe: link " + " ".join(objs) + " gui.res manifest.res",
     "default MFCMAPI.exe",
 ]
 save(root / "check-themes.cpp", (here / "check-themes.cpp").read_text())

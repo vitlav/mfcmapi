@@ -6,6 +6,10 @@ Initialize the mapistub submodule at the commit recorded in this checkout.
 Use the [OpenMFC winegcc backend](https://github.com/vitlav/openmfc/tree/9d76b42cadd6d09d6d08a73688d7f68774f054e1/winegcc)
 from branch codex/winegcc-x64. Its sources link directly into the EXE.
 
+The GUI build embeds the upstream mfcmapi.exe.manifest as RT_MANIFEST
+resource 1. This selects Common Controls 6 on Windows. Deploy MFCMAPI.exe
+without a separate manifest.
+
 Use wrc from [Wine !492](https://gitlab.eterfund.ru/wine/wine-rebased/-/merge_requests/492)
 or a build containing those fixes. Put that wrc first on PATH before
 running the build. For an uninstalled build, a wrapper can select its NLS
